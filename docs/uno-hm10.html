@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNO + HM-10 — no breadboard wiring</title>
+<style>
+  :root { font-family: system-ui, sans-serif; color: #193044; background: #edf2f6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 1180px; margin: auto; padding: 24px 18px 48px; }
+  h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 8px 0; }
+  h2 { font-size: 1.2rem; }
+  p, li { line-height: 1.6; }
+  .sub { color: #465c70; }
+  .tag { display: inline-block; background: #d8eaf4; border-radius: 20px; padding: 4px 12px; font-weight: 700; }
+  .notice { background: #fff3cf; border: 1px solid #b47b10; border-left-width: 5px; padding: 14px 18px; border-radius: 10px; margin: 18px 0; }
+  .canvas { overflow-x: auto; background: #fff; border: 1px solid #bac9d4; border-radius: 14px; }
+  svg { display: block; min-width: 900px; width: 100%; height: auto; }
+  svg text { font-family: system-ui, sans-serif; fill: #193044; font-size: 17px; }
+  svg .silk { fill: white; }
+  svg .tiny { font-size: 11px; }
+  .wire { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+  .power { stroke: #d12b3f; } .ground { stroke: #263344; }
+  .tx { stroke: #12803d; } .rx { stroke: #a16b00; }
+  .lead { stroke: #6b7d89; stroke-width: 4; fill: none; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 20px; }
+  .card { background: white; border: 1px solid #bac9d4; border-radius: 12px; padding: 6px 20px 18px; }
+  li { margin: 9px 0; }
+  code { background: #e9f0f6; padding: 2px 5px; border-radius: 4px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; border-bottom: 1px solid #c5d0da; padding: 9px 6px; }
+  button { background: #193044; color: white; border: 0; border-radius: 8px; padding: 10px 16px; font: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #145681; outline-offset: 4px; }
+  a { color: #145681; }
+  @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } }
+  @media print {
+    :root { background: white; }
+    main { padding: 0; max-width: none; }
+    button { display: none; }
+    .canvas { overflow: visible; }
+    svg { min-width: 0; }
+    .cards, .canvas { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="tag">Point-to-point · no breadboard</span>
+  <h1>UNO + HM-10: physical wiring</h1>
+  <p>Two <strong>10 kΩ</strong> resistors and insulated wires. Tinkercad-inspired illustration only — <strong>not a simulator</strong>.</p>
+  <button type="button" onclick="window.print()">Print / save PDF</button>
+</header>
+<aside class="notice" aria-label="Safety">
+  <strong>Unplug USB and every power supply before assembling.</strong> Keep motors disconnected.
+  This specific adapter is marked <strong>VCC 3.6–6 V</strong>, so VCC goes to UNO 5V.
+  Its RXD is <strong>3.3 V TTL</strong>: <strong>never wire D11 directly to RXD</strong>.
+  Two equal resistors give approximately <strong>2.5 V</strong>, which the module may or may not recognize as HIGH.
+</aside>
+<section aria-labelledby="diagram-title">
+  <h2 id="diagram-title">Follow the printed pin labels</h2>
+  <p class="sub">The board drawings are illustrative, not a connector-position template. Your HM-10 pin order may differ. Filled copper dots are actual joins; insulated wires crossing are not joins.</p>
+  <div class="canvas">
+  <svg viewBox="0 0 1120 670" role="img" aria-labelledby="svg-title svg-desc">
+    <title id="svg-title">Point-to-point UNO and HM-10 wiring without a breadboard</title>
+    <desc id="svg-desc">A blue UNO board connects by red wire from5V to moduleVCC and black wire fromGND to moduleGND.
+      ModuleTXD connects by green wire toUNO D10. UNO D11 connects through R1 ten kilohms to spliceA and moduleRXD.
+      R2 ten kilohms connects from spliceA to spliceB on common ground. Each splice requires an insulated secure connection.
+      The yellow and green wires merely cross, without electrical connection. Actual connector pin order must be read on the boards.</desc>
+    <defs>
+      <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="0.8" fill="#dbe4ec"/>
+      </pattern>
+      <linearGradient id="metal" x2="0" y2="1">
+        <stop stop-color="#dbe3e8"/><stop offset="1" stop-color="#8d9da9"/>
+      </linearGradient>
+      <g id="resistor-body">
+        <rect x="0" y="-12" width="80" height="24" rx="9" fill="#68b7d3" stroke="#306f89" stroke-width="2"/>
+        <rect x="12" y="-12" width="6" height="24" fill="#78472c"/>
+        <rect x="25" y="-12" width="6" height="24" fill="#16202c"/>
+        <rect x="38" y="-12" width="6" height="24" fill="#16202c"/>
+        <rect x="51" y="-12" width="6" height="24" fill="#c52d35"/>
+        <rect x="67" y="-12" width="6" height="24" fill="#c52d35"/>
+      </g>
+    </defs>
+    <rect width="1120" height="670" fill="url(#grid)"/>
+
+    <!-- Recognizable UNO-style board; use written labels rather than positions. -->
+    <path d="M65 165 H418 L440 185 V420 L420 445 H65 Z" fill="#087b91" stroke="#075364" stroke-width="3"/>
+    <circle cx="80" cy="183" r="7" fill="#dae8e9"/><circle cx="420" cy="419" r="7" fill="#dae8e9"/>
+    <rect x="36" y="213" width="68" height="62" rx="5" fill="url(#metal)" stroke="#728693" stroke-width="2"/>
+    <rect x="30" y="225" width="17" height="38" fill="#344854"/>
+    <text x="32" y="202">USB</text>
+    <rect x="52" y="365" width="60" height="42" rx="4" fill="#202a35"/>
+    <circle cx="62" cy="386" r="10" fill="#101923"/>
+    <rect x="150" y="300" width="155" height="44" fill="#17222e" rx="3"/>
+    <g stroke="#a6b6c1" stroke-width="4">
+      <path d="M160 294 V300 M175 294 V300 M190 294 V300 M205 294 V300 M220 294 V300 M235 294 V300 M250 294 V300 M265 294 V300 M280 294 V300 M295 294 V300"/>
+      <path d="M160 344 V350 M175 344 V350 M190 344 V350 M205 344 V350 M220 344 V350 M235 344 V350 M250 344 V350 M265 344 V350 M280 344 V350 M295 344 V350"/>
+    </g>
+    <text class="silk" x="255" y="256" text-anchor="middle" style="font-size:32px;font-weight:700">UNO</text>
+    <text class="silk" x="255" y="278" text-anchor="middle">ATmega328P · 5 V logic</text>
+    <rect x="112" y="172" width="311" height="17" rx="2" fill="#17222e"/>
+    <g class="silk tiny" text-anchor="middle">
+      <text x="120" y="208">GND</text><text x="140" y="208">13</text><text x="160" y="208">12</text>
+      <text x="200" y="208">11</text><text x="220" y="208">10</text><text x="240" y="208">9</text>
+      <text x="260" y="208">8</text><text x="280" y="208">7</text><text x="300" y="208">6</text>
+      <text x="320" y="208">5</text><text x="340" y="208">4</text><text x="360" y="208">3</text>
+      <text x="380" y="208">2</text><text x="400" y="208">1</text><text x="416" y="208">0</text>
+    </g>
+    <rect x="116" y="422" width="116" height="17" rx="2" fill="#17222e"/>
+    <text class="silk tiny" x="140" y="414" text-anchor="middle">3.3V</text>
+    <text class="silk" x="165" y="397" text-anchor="middle">5V</text>
+    <text class="silk" x="205" y="397" text-anchor="middle">GND</text>
+    <text class="silk tiny" x="265" y="425">POWER</text>
+    <text class="silk tiny" x="330" y="385">D0 / D1: leave free</text>
+
+    <!-- HM-10 adapter: connector ordering is deliberately labeled illustrative. -->
+    <rect x="830" y="65" width="240" height="220" rx="8" fill="#174d70" stroke="#0d344f" stroke-width="3"/>
+    <rect x="930" y="87" width="120" height="175" rx="4" fill="#207c52" stroke="#124b32" stroke-width="2"/>
+    <rect x="944" y="145" width="88" height="65" fill="url(#metal)" stroke="#6f8391"/>
+    <path d="M948 125 H1035 V103 H1017 V119 H1000 V103 H984 V119 H967 V103 H948" fill="none" stroke="#f2d896" stroke-width="4"/>
+    <text class="silk" x="989" y="239" text-anchor="middle">HM-10</text>
+    <text x="830" y="43" style="font-weight:700">UART adapter · pin order varies</text>
+    <g fill="#c9a24f" stroke="#655126" stroke-width="1">
+      <rect x="800" y="96" width="40" height="8"/><rect x="800" y="136" width="40" height="8"/>
+      <rect x="800" y="176" width="40" height="8"/><rect x="800" y="216" width="40" height="8"/>
+    </g>
+    <g class="silk" style="font-size:16px;font-weight:700">
+      <text x="850" y="106">RXD</text><text x="850" y="146">TXD</text>
+      <text x="850" y="186">VCC</text><text x="850" y="226">GND</text>
+    </g>
+
+    <!-- Insulated point-to-point conductors, with bare leads only at splices. -->
+    <path class="wire power" d="M165 430 V500 Q165 512 180 512 H720 Q735 512 735 495 V192 Q735 180 750 180 H800"/>
+    <text x="440" y="501" text-anchor="middle" style="fill:#a12031;font-weight:700">RED · UNO 5V → VCC</text>
+    <path class="wire ground" d="M205 430 V575 Q205 590 220 590 H755 Q770 590 770 575 V235 Q770 220 785 220 H800"/>
+    <text x="430" y="617" text-anchor="middle">BLACK · common GND</text>
+    <path class="wire tx" d="M220 180 V155 Q220 140 235 140 H800"/>
+    <text x="430" y="167" style="fill:#09672e">GREEN · TXD → D10</text>
+    <path class="wire rx" d="M200 180 V112 Q200 100 215 100 H455"/>
+    <path class="lead" d="M455 100 H485 M565 100 H650"/>
+    <use href="#resistor-body" transform="translate(485 100)"/>
+    <text x="525" y="69" text-anchor="middle" style="font-weight:700">R1 · 10 kΩ</text>
+    <path class="wire rx" d="M650 100 H800"/>
+    <text x="302" y="83">D11 → R1</text>
+    <path class="lead" d="M650 100 V128 M650 152 V290 M650 370 V500 M650 524 V590"/>
+    <!-- White underlays make insulated crossings visibly separate, not splices. -->
+    <path d="M650 128 C667 128 667 152 650 152 M650 500 C667 500 667 524 650 524" fill="none" stroke="white" stroke-width="11"/>
+    <path d="M650 128 C667 128 667 152 650 152 M650 500 C667 500 667 524 650 524" fill="none" stroke="#6b7d89" stroke-width="4"/>
+    <use href="#resistor-body" transform="translate(650 290) rotate(90)"/>
+    <text x="575" y="326" text-anchor="end" style="font-weight:700">R2 · 10 kΩ</text>
+    <text x="575" y="350" text-anchor="end">Other end → GND</text>
+    <circle cx="650" cy="100" r="8" fill="#b56c29" stroke="#572b09" stroke-width="2"/>
+    <circle cx="650" cy="590" r="8" fill="#b56c29" stroke="#572b09" stroke-width="2"/>
+    <text x="680" y="80" style="font-weight:700">A ≈ 2.5 V</text>
+    <text x="665" y="571" style="font-weight:700">B · GND splice</text>
+    <path d="M665 100 H686" stroke="#283b4f" stroke-width="2"/>
+    <text x="830" y="335" style="font-weight:700">A: join THREE ends</text>
+    <text x="830" y="364">1. R1 lead</text>
+    <text x="830" y="391">2. R2 lead</text>
+    <text x="830" y="418">3. Wire to HM-10 RXD</text>
+    <text x="830" y="463">Secure and insulate A and B.</text>
+    <text x="830" y="490">No exposed leads touching.</text>
+    <text x="560" y="651" text-anchor="middle">Wires crossing ≠ electrical join. Copper dots A/B = intentional joins.</text>
+  </svg>
+  </div>
+</section>
+<div class="cards">
+  <section class="card" aria-labelledby="splice-title">
+    <h2 id="splice-title">Build the divider without a breadboard</h2>
+    <ol>
+      <li>Use insulated leads/connectors to connect <strong>D11 to one end of R1</strong>.</li>
+      <li>At <strong>A</strong>, join R1's other lead, one lead of R2, and the wire going to module <strong>RXD</strong>.</li>
+      <li>At <strong>B</strong>, connect R2's remaining lead to the common <strong>GND</strong> wire shared by UNO and HM-10.</li>
+      <li>Make each joint with a suitable terminal/connector, or solder it while everything is disconnected. Insulate each joint separately with heat-shrink or electrical tape. Bare twisted wires are not a reliable finished connection.</li>
+    </ol>
+    <p>The resistors have <strong>no polarity</strong>. Do not force oversized resistor leads into UNO sockets or leave loose leads balancing against pins.</p>
+    <p><strong>If you have no suitable wires/connectors or insulation, stop at the power-only scan test.</strong> Leave TXD/RXD disconnected; do not improvise loose live contacts.</p>
+  </section>
+  <section class="card" aria-labelledby="test-title">
+    <h2 id="test-title">Connect and test</h2>
+    <table>
+      <thead><tr><th scope="col">HM-10</th><th scope="col">UNO / wiring</th></tr></thead>
+      <tbody>
+        <tr><td>VCC</td><td>5V (your adapter specifies 3.6–6 V)</td></tr>
+        <tr><td>GND</td><td>GND, also joined to R2 at B</td></tr>
+        <tr><td>TXD</td><td>D10 directly</td></tr>
+        <tr><td>RXD</td><td>Splice A only — NOT D11 directly</td></tr>
+      </tbody>
+    </table>
+    <ol>
+      <li>Keep motors disconnected. Upload the prepared sketch with <strong>Arduino Uno</strong> selected.</li>
+      <li>Check and insulate every joint before reconnecting USB power.</li>
+      <li>In the iPhone app, turn <strong>Simulation off</strong>, scan, connect and tap <strong>Ping</strong>.</li>
+      <li>Require a real <code>RX: PONG</code>. Detection alone does not validate the UART.</li>
+    </ol>
+    <p>Two 10 kΩ resistors give <strong>5 × 10 / (10 + 10) ≈ 2.5 V</strong>. If the module cannot recognize HIGH, use a correctly rated logic-level adapter or the documented 1 kΩ/2 kΩ divider instead. No physical success has been verified.</p>
+  </section>
+</div>
+<aside class="notice">
+  <strong>Do not connect junction A to the UNO 3.3V power pin.</strong> Do not put both resistors only in series from D11 to RXD: R2 must go from A to GND.
+</aside>
+<p class="sub"><a href="wiring.md">Standard UNO/MEGA wiring</a> · <a href="bluetooth-troubleshooting.md">Bluetooth troubleshooting</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+name: ArduinoRCCar
+options:
+  bundleIdPrefix: org.local
+  deploymentTarget:
+    iOS: '17.0'
+packages:
+  ControlCore:
+    path: ../ControlCore
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    TARGETED_DEVICE_FAMILY: '1'
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ''
+targets:
+  ArduinoRCCar:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    dependencies:
+      - package: ControlCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.local.ArduinoRCCar
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: >-
+          Connect to the HM-10 to control the Arduino RC car.
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: >-
+          UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_UIRequiresFullScreen: YES
+        INFOPLIST_KEY_CFBundleDisplayName: RC Car
+schemes:
+  ArduinoRCCar:
+    build:
+      targets:
+        ArduinoRCCar: all
+    run:
+      config: Debug

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEGA RC Car — preliminary full-system wiring</title>
+<style>
+  :root { color: #183044; background: #eef3f7; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 1280px; margin: 0 auto; padding: 26px 18px 52px; }
+  header { max-width: 900px; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.08; margin: 8px 0 12px; }
+  h2 { margin-top: 0; font-size: 1.25rem; }
+  h3 { font-size: 1rem; margin-bottom: 5px; }
+  p, li { line-height: 1.55; }
+  .eyebrow, .badge { display: inline-block; border-radius: 999px; font-weight: 750; letter-spacing: .02em; }
+  .eyebrow { padding: 5px 11px; background: #d7eaf8; color: #145378; }
+  .badge { padding: 3px 8px; font-size: .8rem; }
+  .signal { background: #dff3e7; color: #075e35; }
+  .pending { background: #fff1c8; color: #744500; }
+  .alert { background: #fff0ef; color: #8d1d25; }
+  .sub { color: #526879; max-width: 840px; }
+  .notice { margin: 18px 0; padding: 15px 18px; border: 1px solid #ca8a19; border-left: 6px solid #e79b16; background: #fff8e5; border-radius: 10px; }
+  .notice strong { color: #633c00; }
+  .canvas { overflow-x: auto; border: 1px solid #b8c9d5; border-radius: 16px; background: #fff; box-shadow: 0 2px 8px #16334b12; }
+  svg { display: block; min-width: 1180px; width: 100%; height: auto; }
+  svg text { font-family: system-ui, sans-serif; fill: #183044; }
+  svg .silk { fill: #fff; }
+  .legend, .grid { display: grid; gap: 16px; }
+  .legend { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 16px 0 22px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { background: #fff; border: 1px solid #bfced8; border-radius: 13px; padding: 18px 20px; }
+  .card.full { grid-column: 1 / -1; }
+  .swatch { display: inline-block; width: 24px; height: 8px; margin-right: 7px; border-radius: 4px; vertical-align: middle; }
+  .wire-green { background: #138a4a; } .wire-orange { background: #c37600; } .wire-black { background: #26343e; }
+  .wire-dash { border: 2px dashed #b24242; height: 0; background: none; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { text-align: left; padding: 9px 7px; vertical-align: top; border-bottom: 1px solid #d3dee5; }
+  th { color: #415868; font-size: .88rem; }
+  code { padding: 2px 5px; background: #e8f0f5; border-radius: 4px; }
+  .tiny { color: #586e7e; font-size: .9rem; }
+  @media (max-width: 760px) { .grid, .legend { grid-template-columns: 1fr; } }
+  @media print {
+    :root { background: #fff; }
+    main { max-width: none; padding: 0; }
+    .canvas { overflow: visible; }
+    svg { min-width: 0; }
+    .card, .canvas, .notice { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="eyebrow">Tinkercad-inspired wiring board · not a simulator</span>
+  <h1>MEGA 2560 RC car: preliminary full-system diagram</h1>
+  <p class="sub">A point-to-point build plan for an Arduino MEGA, HM-10 BLE adapter, L298N driver, and two TT motors. Board outlines are illustrative: follow each board's printed pin labels, not physical pin positions in this drawing.</p>
+</header>
+
+<aside class="notice" aria-label="Power and safety status">
+  <strong>Power is intentionally unfinished.</strong> Do not energize the motors until the actual battery chemistry/count, motor voltage/current, MEGA power source, and L298N <code>5V-EN</code> jumper documentation are verified. The dashed battery/supply block below is a placeholder, <strong>not a wiring instruction</strong>. Common GND is a signal reference only; it does not join positive 5 V rails.
+</aside>
+
+<section aria-labelledby="diagram-heading">
+  <h2 id="diagram-heading">Signal wiring — verified firmware mapping</h2>
+  <p class="tiny">Solid lines are the defined signal/reference connections. Crossings without a filled junction dot are not electrical joins; bridges separate crossing conductors. Dashed red marks indicate pending power, not a complete circuit: no definitive battery, VIN, or L298N 5 V connection has been chosen.</p>
+  <div class="canvas">
+    <svg viewBox="0 0 1440 920" role="img" aria-labelledby="svg-title svg-desc">
+      <title id="svg-title">Preliminary MEGA RC car schematic with HM-10, L298N, two motors, and unconnected power placeholder</title>
+      <desc id="svg-desc">An Arduino MEGA connects through a one kilohm upper and two kilohm lower resistor divider from TX18 to HM-10 RXD, while HM-10 TXD connects to MEGA RX19. MEGA pins 22 through 25 and PWM pins 5 and 6 connect to L298N inputs and enables. The L298N outputs connect to left and right TT motors. Ground is a common signal reference. A battery and supply placeholder is dashed and not connected to any power input.</desc>
+      <defs>
+        <pattern id="gridDots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#dbe6ed"/></pattern>
+        <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#edf1f4"/><stop offset="1" stop-color="#9aabb6"/></linearGradient>
+        <g id="resistor">
+          <rect x="0" y="-11" width="78" height="22" rx="8" fill="#e2c37b" stroke="#80682d" stroke-width="2"/>
+        </g>
+        <g id="ttmotor">
+          <rect x="0" y="15" width="82" height="54" rx="12" fill="#f1c852" stroke="#9e7310" stroke-width="3"/>
+          <rect x="58" y="0" width="82" height="84" rx="16" fill="#f7dc7d" stroke="#9e7310" stroke-width="3"/>
+          <circle cx="108" cy="42" r="18" fill="#fff4c6" stroke="#9e7310" stroke-width="3"/>
+          <path d="M140 42h33" stroke="#6a7781" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="10" cy="21" r="5" fill="#be4036"/><circle cx="10" cy="63" r="5" fill="#26343e"/>
+        </g>
+      </defs>
+      <rect width="1440" height="920" fill="url(#gridDots)"/>
+      <text x="48" y="45" font-size="25" font-weight="800">PRELIMINARY SIGNAL PLAN</text>
+      <text x="48" y="72" font-size="15" fill="#526879">Solid = defined connection · dashed = intentionally unconnected power decision</text>
+
+      <!-- Arduino MEGA board -->
+      <g aria-label="Arduino MEGA 2560 board">
+        <path d="M55 155h400l26 26v430l-26 26H55z" fill="#087f92" stroke="#075b6b" stroke-width="4"/>
+        <circle cx="79" cy="179" r="9" fill="#d9e7e8"/><circle cx="456" cy="613" r="9" fill="#d9e7e8"/>
+        <rect x="65" y="250" width="66" height="78" rx="7" fill="url(#metal)" stroke="#708895" stroke-width="3"/>
+        <text x="99" y="239" text-anchor="middle" font-size="13" fill="white">USB</text>
+        <rect x="173" y="325" width="150" height="54" rx="4" fill="#17242e"/>
+        <text class="silk" x="248" y="283" text-anchor="middle" font-size="32" font-weight="800">MEGA 2560</text>
+        <text class="silk" x="248" y="306" text-anchor="middle" font-size="14">5 V logic · Serial1 at 9600</text>
+        <g fill="#26343e"><rect x="390" y="212" width="49" height="305" rx="3"/><rect x="111" y="566" width="257" height="22" rx="3"/></g>
+        <g class="silk" font-size="14" font-weight="700">
+          <text x="382" y="236" text-anchor="end">D18 / TX1</text><text x="382" y="268" text-anchor="end">D19 / RX1</text>
+          <text x="382" y="335" text-anchor="end">D22</text><text x="382" y="367" text-anchor="end">D23</text>
+          <text x="382" y="399" text-anchor="end">D24</text><text x="382" y="431" text-anchor="end">D25</text>
+          <text x="382" y="470" text-anchor="end">D5 PWM</text><text x="382" y="502" text-anchor="end">D6 PWM</text>
+          <text x="180" y="558" text-anchor="middle">5V</text><text x="245" y="558" text-anchor="middle">GND</text>
+        </g>
+        <g fill="#d0ad4d" stroke="#6b5522"><circle cx="439" cy="230" r="7"/><circle cx="439" cy="262" r="7"/><circle cx="439" cy="329" r="7"/><circle cx="439" cy="361" r="7"/><circle cx="439" cy="393" r="7"/><circle cx="439" cy="425" r="7"/><circle cx="439" cy="464" r="7"/><circle cx="439" cy="496" r="7"/><circle cx="180" cy="577" r="7"/><circle cx="245" cy="577" r="7"/></g>
+      </g>
+
+      <!-- HM-10 -->
+      <g aria-label="HM-10 BLE adapter">
+        <rect x="895" y="110" width="250" height="235" rx="13" fill="#155273" stroke="#0a3851" stroke-width="4"/>
+        <rect x="984" y="140" width="130" height="150" rx="7" fill="#17805d" stroke="#0f4b38" stroke-width="3"/>
+        <rect x="1004" y="182" width="90" height="61" fill="url(#metal)" stroke="#6c818c"/>
+        <text class="silk" x="1017" y="320" text-anchor="middle" font-size="24" font-weight="800">HM-10</text>
+        <text class="silk" x="1017" y="340" text-anchor="middle" font-size="13">BLE UART adapter</text>
+        <g fill="#cba74c" stroke="#725d2a"><rect x="875" y="156" width="30" height="10"/><rect x="875" y="198" width="30" height="10"/><rect x="875" y="240" width="30" height="10"/><rect x="875" y="282" width="30" height="10"/></g>
+        <g fill="#d0ad4d" stroke="#6b5522"><circle cx="875" cy="161" r="6"/><circle cx="875" cy="203" r="6"/><circle cx="875" cy="245" r="6"/><circle cx="875" cy="287" r="6"/></g>
+        <g font-size="16" font-weight="750"><text x="862" y="166" text-anchor="end">RXD</text><text x="862" y="208" text-anchor="end">TXD</text><text x="862" y="250" text-anchor="end">VCC*</text><text x="862" y="292" text-anchor="end">GND</text></g>
+        <text x="895" y="375" font-size="14">*module marked VCC 3.6–6 V; TTL is 3.3 V</text>
+      </g>
+
+      <!-- L298N -->
+      <g aria-label="L298N motor driver">
+        <rect x="825" y="470" width="350" height="310" rx="14" fill="#3c844e" stroke="#20512d" stroke-width="4"/>
+        <rect x="934" y="535" width="125" height="115" rx="5" fill="#17242e"/><text class="silk" x="996" y="588" text-anchor="middle" font-size="28" font-weight="800">L298N</text><text class="silk" x="996" y="613" text-anchor="middle" font-size="13">motor driver</text>
+        <g fill="#2b3236" stroke="#10181d" stroke-width="2"><rect x="808" y="500" width="28" height="178"/><rect x="1165" y="545" width="28" height="118"/><rect x="970" y="754" width="150" height="22"/></g>
+        <g font-size="15" font-weight="750"><text x="800" y="516" text-anchor="end">IN1</text><text x="800" y="544" text-anchor="end">IN2</text><text x="800" y="572" text-anchor="end">IN3</text><text x="800" y="600" text-anchor="end">IN4</text><text x="800" y="634" text-anchor="end">ENA</text><text x="800" y="662" text-anchor="end">ENB</text><text x="1203" y="565">OUT1</text><text x="1203" y="593">OUT2</text><text x="1203" y="631">OUT3</text><text x="1203" y="659">OUT4</text><text x="1045" y="748" text-anchor="middle">GND</text></g>
+        <g fill="#d0ad4d" stroke="#6b5522"><circle cx="822" cy="516" r="7"/><circle cx="822" cy="544" r="7"/><circle cx="822" cy="572" r="7"/><circle cx="822" cy="600" r="7"/><circle cx="822" cy="634" r="7"/><circle cx="822" cy="662" r="7"/><circle cx="1179" cy="559" r="7"/><circle cx="1179" cy="587" r="7"/><circle cx="1179" cy="625" r="7"/><circle cx="1179" cy="653" r="7"/><circle cx="1045" cy="765" r="7"/></g>
+        <text class="silk" x="870" y="720" font-size="13">5V-EN jumper: state UNKNOWN — do not choose from this diagram</text>
+      </g>
+
+      <!-- Motors -->
+      <g aria-label="left TT motor"><use href="#ttmotor" transform="translate(1260 505)"/><text x="1330" y="490" text-anchor="middle" font-size="18" font-weight="800">LEFT TT MOTOR</text><text x="1330" y="580" text-anchor="middle" font-size="13">voltage/current pending</text></g>
+      <g aria-label="right TT motor"><use href="#ttmotor" transform="translate(1260 675)"/><text x="1330" y="660" text-anchor="middle" font-size="18" font-weight="800">RIGHT TT MOTOR</text><text x="1330" y="750" text-anchor="middle" font-size="13">voltage/current pending</text></g>
+
+      <!-- UART conductors: every endpoint lands on a drawn terminal dot. -->
+      <path id="net-mega-tx-divider" d="M439 230H574" fill="none" stroke="#c37600" stroke-width="7" stroke-linecap="round"/>
+      <use href="#resistor" transform="translate(574 230)"/><path d="M652 230H721" fill="none" stroke="#c37600" stroke-width="7"/>
+      <circle cx="721" cy="230" r="8" fill="#bc7227" stroke="#633810" stroke-width="2"/>
+      <path id="net-divider-hm-rxd" d="M721 230V161H875" fill="none" stroke="#c37600" stroke-width="7" stroke-linecap="round"/>
+      <text x="613" y="205" text-anchor="middle" font-size="14" font-weight="750">1 kΩ upper</text><text x="730" y="213" font-size="13">divider node ≈ 3.33 V</text>
+      <path d="M721 230V282" fill="none" stroke="#6b7b85" stroke-width="4"/><use href="#resistor" transform="translate(721 282) rotate(90)"/><path id="net-divider-ground" d="M721 360H850" fill="none" stroke="#26343e" stroke-width="7" stroke-linecap="round"/>
+      <text x="645" y="323" font-size="14" font-weight="750">2 kΩ lower → GND</text>
+      <path id="net-hm-txd-mega-rx" d="M439 262H500V242 M500 218V120H820V203H875" fill="none" stroke="#138a4a" stroke-width="7" stroke-linecap="round"/>
+      <path d="M500 242C518 242 518 218 500 218" fill="none" stroke="white" stroke-width="13"/>
+      <path d="M500 242C518 242 518 218 500 218" fill="none" stroke="#138a4a" stroke-width="7"/>
+      <text x="604" y="112" text-anchor="middle" font-size="14" font-weight="750" fill="#075e35">HM-10 TXD → MEGA RX19</text>
+
+      <!-- Common GND: the small arch at x=850 is a bridge over the RXD line, not a join. -->
+      <path id="net-ground-main-a" d="M245 577V90H850V150" fill="none" stroke="#26343e" stroke-width="7" stroke-linecap="round"/>
+      <path d="M850 150C868 150 868 172 850 172" fill="none" stroke="white" stroke-width="13"/>
+      <path d="M850 150C868 150 868 172 850 172" fill="none" stroke="#26343e" stroke-width="7" stroke-linecap="round"/>
+      <path id="net-ground-main-b" d="M850 172V800H1045V765" fill="none" stroke="#26343e" stroke-width="7" stroke-linecap="round"/>
+      <path id="net-ground-hm10" d="M850 287H875" fill="none" stroke="#26343e" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="850" cy="360" r="8" fill="#26343e"/><circle cx="850" cy="287" r="8" fill="#26343e"/><circle cx="850" cy="800" r="8" fill="#26343e"/>
+      <text x="262" y="112" font-size="13" font-weight="750">common GND signal reference</text>
+      <path id="power-hm10-pending" d="M875 245H860" fill="none" stroke="#b24242" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round"/>
+      <text x="855" y="238" text-anchor="end" font-size="12" font-weight="750" fill="#8d1d25">5 V logical stub — MEGA source pending</text>
+
+      <!-- Motor-control conductors; paths stop exactly at their L298N terminal dots. -->
+      <g fill="none" stroke-linecap="round" stroke-width="6">
+        <path id="net-d22-in1" d="M439 329H600V516H822" stroke="#2e78a6"/><path id="net-d23-in2" d="M439 361H620V544H822" stroke="#417e4c"/>
+        <path id="net-d24-in3" d="M439 393H640V572H822" stroke="#8f4e8f"/><path id="net-d25-in4" d="M439 425H660V600H822" stroke="#b85a36"/>
+        <path id="net-d5-ena" d="M439 464H680V634H822" stroke="#a07a00"/><path id="net-d6-enb" d="M439 496H700V662H822" stroke="#008091"/>
+      </g>
+      <g font-size="14" font-weight="750"><text x="505" y="319">D22 → IN1</text><text x="505" y="351">D23 → IN2</text><text x="505" y="383">D24 → IN3</text><text x="505" y="415">D25 → IN4</text><text x="505" y="455">D5 PWM → ENA</text><text x="505" y="487">D6 PWM → ENB</text></g>
+
+      <!-- Motor outputs: each pair remains on its own motor terminals. -->
+      <g fill="none" stroke-linecap="round" stroke-width="7"><path id="net-out1-left-a" d="M1179 559H1240V526H1270" stroke="#be4036"/><path id="net-out2-left-b" d="M1179 587H1230V568H1270" stroke="#26343e"/><path id="net-out3-right-a" d="M1179 625H1260V696H1270" stroke="#be4036"/><path id="net-out4-right-b" d="M1179 653H1240V738H1270" stroke="#26343e"/></g>
+      <text x="1208" y="505" font-size="13" font-weight="750">OUT1/OUT2 → left motor</text><text x="1208" y="777" font-size="13" font-weight="750">OUT3/OUT4 → right motor</text>
+
+      <!-- deliberately disconnected power placeholder -->
+      <g aria-label="unconnected battery and supply placeholder" opacity=".92">
+        <rect x="65" y="735" width="500" height="130" rx="14" fill="#fff5f3" stroke="#b24242" stroke-width="3" stroke-dasharray="12 9"/>
+        <text x="90" y="770" font-size="21" font-weight="800" fill="#8d1d25">POWER SYSTEM — PENDING, NOT CONNECTED</text>
+        <text x="90" y="798" font-size="14">Battery / motor supply: chemistry, cell count, current rating unknown</text><text x="90" y="822" font-size="14">MEGA supply path unknown · L298N motor supply and 5V-EN state unknown</text><text x="90" y="846" font-size="14" font-weight="750">No battery → VIN, battery → L298N, or L298N 5 V → MEGA wire is specified here.</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<div class="legend" aria-label="Diagram legend">
+  <div class="card"><span class="badge signal">Defined signals</span><p><span class="swatch wire-green"></span>BLE UART and <span class="swatch wire-orange"></span>3.3 V divider. The <strong>1 kΩ / 2 kΩ</strong> divider is the final design, not the older equal-resistor experiment.</p></div>
+  <div class="card"><span class="badge signal">Defined motor control</span><p>MEGA digital pins and PWM enables reach the L298N. Remove the <strong>ENA</strong> and <strong>ENB</strong> jumpers before connecting D5/D6 for speed PWM.</p></div>
+  <div class="card"><span class="badge pending">Deliberately undecided power</span><p>Do not infer a state for the separate <strong>5V-EN</strong> regulator jumper. It is not the ENA/ENB jumper pair.</p></div>
+</div>
+
+<div class="grid">
+  <section class="card" aria-labelledby="ble-heading">
+    <h2 id="ble-heading">HM-10 UART: final connection</h2>
+    <table>
+      <thead><tr><th>MEGA</th><th>Connection</th><th>HM-10</th></tr></thead>
+      <tbody>
+        <tr><td>D18 / TX1</td><td>1 kΩ upper resistor → divider node; 2 kΩ lower resistor from node to GND</td><td>RXD</td></tr>
+        <tr><td>D19 / RX1</td><td>Direct UART signal</td><td>TXD</td></tr>
+        <tr><td>GND</td><td>Common signal reference</td><td>GND</td></tr>
+        <tr><td>Regulated 5 V</td><td>Logical power label only; MEGA power source still unknown</td><td>VCC (module reported 3.6–6 V)</td></tr>
+      </tbody>
+    </table>
+    <p>The module's UART is reported as <strong>3.3 V TTL</strong>; never connect D18 directly to RXD. The earlier two-10 kΩ divider yields about 2.5 V. It is <strong>not recommended for the final design</strong>, and there is no proof that it caused the reported intermittent behavior.</p>
+  </section>
+
+  <section class="card" aria-labelledby="driver-heading">
+    <h2 id="driver-heading">L298N signal connection</h2>
+    <table>
+      <thead><tr><th>L298N</th><th>MEGA</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>IN1 / IN2</td><td>D22 / D23</td><td>Left motor direction</td></tr>
+        <tr><td>IN3 / IN4</td><td>D24 / D25</td><td>Right motor direction</td></tr>
+        <tr><td>ENA / ENB</td><td>D5 PWM / D6 PWM</td><td>Speed control; remove enable jumpers first</td></tr>
+        <tr><td>OUT1 / OUT2</td><td>—</td><td>Left TT motor</td></tr>
+        <tr><td>OUT3 / OUT4</td><td>—</td><td>Right TT motor</td></tr>
+        <tr><td>GND</td><td>MEGA GND</td><td>Common signal reference</td></tr>
+      </tbody>
+    </table>
+    <p>If a motor later runs backward, reverse only that motor's OUT-pair at its connector with all power removed.</p>
+  </section>
+
+  <section class="card" aria-labelledby="scope-heading">
+    <h2 id="scope-heading">V1 scope</h2>
+    <ul>
+      <li>iPhone SwiftUI BLE controls: <code>F</code>, <code>B</code>, <code>L</code>, <code>R</code>, <code>S</code>; speed <code>V0</code> through <code>V255</code>; and <code>P</code>/<code>PONG</code>.</li>
+      <li>Held driving controls repeat about every <strong>100 ms</strong>; the firmware's movement watchdog stops the car after <strong>500 ms</strong> without a refreshed command.</li>
+      <li>No extra sensors, joystick, or other features are part of this V1 diagram.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="status-heading">
+    <h2 id="status-heading">Known status and safe assembly</h2>
+    <ul>
+      <li>User-reported: iPhone BLE <code>PONG</code> and LED behavior have been observed, but BLE is still <strong>intermittent</strong>.</li>
+      <li>Not validated: physical motor motion, the physical stop watchdog, and the power system.</li>
+      <li>No breadboard is assumed. Use secure soldered or terminal connections with appropriate insulation; do not use loose, bare twisted live joints.</li>
+      <li>Keep motors disconnected while checking labels and signal wiring. This electrical diagram is preliminary, not built or certified.</li>
+    </ul>
+  </section>
+
+  <section class="card full" aria-labelledby="pending-heading">
+    <h2 id="pending-heading">Before selecting any power wiring</h2>
+    <ol>
+      <li>Photograph the front and back of the L298N, including every jumper label and terminal marking.</li>
+      <li>Record the TT motors' rated voltage and stall/current information, plus battery chemistry and cell count.</li>
+      <li>Identify how the MEGA itself will be powered.</li>
+      <li>Then verify the exact L298N board documentation and choose a rated motor-power path. Do not connect L298N 5 V and MEGA 5 V positive rails merely because their grounds share a reference.</li>
+    </ol>
+  </section>
+</div>
+<p class="tiny">Related reference: <a href="wiring.md">standard MEGA/UNO wiring notes</a>. Firmware pin mapping is documented here without changing firmware.</p>
+</main>
+</body>
+</html>
