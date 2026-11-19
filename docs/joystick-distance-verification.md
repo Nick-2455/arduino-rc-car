@@ -3,7 +3,7 @@
 ## Scope and checkpoint
 
 Private baseline: https://github.com/Nick-2455/arduino-rc-car, commit `c89ba0b`, tag `checkpoint-before-joystick-distance`.
-Local branch: `feat/joystick-distance`. Changes are not pushed, installed, uploaded or launched on physical devices.
+Local branch: `feat/joystick-distance`. Implementation commits remain unpushed. Initially no deployment was allowed; the later explicit request “a ver carga la app, ya conecte el iphone” authorized app-only installation. Signed iPhone build and devicectl app installation passed (job-21, exit 0). No debugger launch or Nano firmware upload occurred.
 User selections: improve joystick + turbo; display distance only. Automatic braking is explicitly excluded.
 
 ## Observed results
@@ -25,7 +25,7 @@ User selections: improve joystick + turbo; display distance only. Automatic brak
 - S1: PASS. Remote confirmed private; baseline and tag uploaded before source edits; only ArduinoRCCar sources/docs included, not build caches or course documents.
 - S2: PASS in deterministic local checks. Relative touch acquisition and neutral/axis hysteresis added, normal/turbo 50/100 retained, cancellation and stale-touch invalidation retained. Physical gesture quality remains unverified.
 - S3: PASS in deterministic local checks. New firmware uses TRIG D4/ECHO D7, publishes distance without braking, and the app shows measured/unavailable/stale/waiting states. Simulation does not manufacture sensor evidence. Actual sensor remains physically unchanged; real readings remain unverified.
-- S4: PASS. No deployment, install, upload or physical launch commands were run for this feature.
+- S4: PASS under updated authorization. No deployment was performed until the later app-only request. The iPhone app is now installed; firmware upload, sensor rewiring and physical launch/testing remain unperformed.
 
 ## Remaining proof and rollback boundary
 
