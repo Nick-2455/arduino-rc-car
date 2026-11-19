@@ -16,6 +16,9 @@ static void outputs(int a1, int a2, int b1, int b2) {
   assert(digitalPinState[13] == ((a1 || a2 || b1 || b2) ? HIGH : LOW));
 }
 int main() {
+  // Keep the existing control-only timing fixture deterministic; echo timeouts
+  // and watchdog expiry during sensor reads are covered in nano_distance_test.
+  fakePulseDuration = 5800;
   setup();
   assert(BT.rxPin == 2 && BT.txPin == 3 && BT.baudRate == 9600);
   assert(Serial.baudRate == 9600);

@@ -256,3 +256,36 @@ public struct JoystickFilter {
         return candidate
     }
 }
+
+public enum DistanceStatus: Equatable {
+    case waiting, unavailable, stale
+    case centimeters(Int)
+}
+
+/// Sensor telemetry, independent of motor commands and their watchdog.
+public struct DistanceTelemetry {
+    private var centimeters: Int?
+    private var receivedAt: TimeInterval?
+    public init() {}
+    public mutating func reset() { centimeters = nil; receivedAt = nil }
+
+    @discardableResult
+    public mutating func receive(_ line: String, now: TimeInterval) -> Bool {
+        guard now.isFinite else { return false }
+        if line == "D-1" { centimeters = nil; receivedAt = now; return true }
+        guard line.first == "D" else { return false }
+        let digits = line.dropFirst()
+        guard (1...3).contains(digits.count),
+              digits.utf8.allSatisfy({ (48...57).contains($0) }),
+              let value = Int(digits), (2...400).contains(value) else { return false }
+        centimeters = value
+        receivedAt = now
+        return true
+    }
+
+    public func state(now: TimeInterval) -> DistanceStatus {
+        guard let receivedAt else { return .waiting }
+        guard now.isFinite, now - receivedAt < 1 else { return .stale }
+        return centimeters.map(DistanceStatus.centimeters) ?? .unavailable
+    }
+}

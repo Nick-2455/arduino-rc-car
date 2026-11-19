@@ -7,6 +7,9 @@ func check(_ condition: @autoclosure () -> Bool, _ message: String) {
 let model = CarModel()
 check(model.simulation && model.ready, "Start in simulation without accessing the radio")
 let initialLog = model.log.count
+model.receiveTelemetry(Array("D50\n".utf8))
+check(model.distanceStatus == .waiting && model.distanceLabel == "Simulation · no sensor", "Simulation cannot display a fake hardware reading")
+check(model.log.count == initialLog, "Simulation does not accept radio telemetry")
 model.moveJoystick(x: 0, y: 0)
 check(model.log.count == initialLog, "Neutral cannot start movement")
 model.moveJoystick(x: 0, y: -1)
@@ -38,6 +41,8 @@ check(model.active == nil && !model.turbo && model.inputEpoch > epoch, "Release/
 check(model.log.last?.text == "SIM TX: S", "Release transmits STOP")
 model.setSimulation(false)
 let disconnectedLog = model.log.count
+model.receiveTelemetry(Array("D50\n".utf8))
+check(model.distanceStatus == .waiting && model.distanceLabel == "Waiting for sensor", "Disconnected telemetry is ignored")
 model.moveJoystick(x: 1, y: 0)
 model.setTurbo(true)
 check(model.active == nil && !model.turbo && model.log.count == disconnectedLog, "No driving while disconnected")

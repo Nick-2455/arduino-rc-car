@@ -45,6 +45,7 @@ final class CarModel: NSObject, ObservableObject, CBCentralManagerDelegate, CBPe
     @Published private(set) var active: Direction?
     @Published private(set) var turbo = false
     @Published private(set) var inputEpoch = 0
+    @Published private(set) var distanceStatus: DistanceStatus = .waiting
 
     private var central: CBCentralManager?
     /// Retained through cancellation so a terminal callback cannot target a new link.
@@ -57,6 +58,7 @@ final class CarModel: NSObject, ObservableObject, CBCentralManagerDelegate, CBPe
     private var session = DriveSession()
     private var joystickInput = JoystickFilter()
     private var framer = LineFramer()
+    private var distanceTelemetry = DistanceTelemetry()
     private var timer: Timer?
     private var deadline: Timer?
     private var simulatedMotion: Direction?
@@ -170,6 +172,8 @@ final class CarModel: NSObject, ObservableObject, CBCentralManagerDelegate, CBPe
         tx = nil
         rx = nil
         framer = LineFramer()
+        distanceTelemetry.reset()
+        distanceStatus = .waiting
         pendingServices = 0
         transport.clear()
     }
@@ -231,10 +235,35 @@ final class CarModel: NSObject, ObservableObject, CBCentralManagerDelegate, CBPe
     func ping() { if ready { transmit("P\n") } }
 
     private func tick() {
+        if !simulation {
+            let state = distanceTelemetry.state(now: now)
+            if state != distanceStatus { distanceStatus = state }
+        }
         if ready, let command = session.tick(now: now) { transmit(command) }
         if simulation, simulatedMotion != nil, now - lastSimMovement >= 0.5 {
             simulatedMotion = nil
             record("SIM RX: WATCHDOG STOP")
+        }
+    }
+
+    var distanceLabel: String {
+        if simulation { return "Simulation · no sensor" }
+        switch distanceStatus {
+        case .waiting: return "Waiting for sensor"
+        case .unavailable: return "No echo / out of range"
+        case .stale: return "Reading stale"
+        case .centimeters(let value): return "\(value) cm"
+        }
+    }
+
+    // Called only after the BLE delegate verifies peripheral and RX characteristic.
+    func receiveTelemetry(_ bytes: [UInt8]) {
+        guard ready, !simulation else { return }
+        for line in framer.append(bytes) {
+            if distanceTelemetry.receive(line, now: now) {
+                distanceStatus = distanceTelemetry.state(now: now)
+            }
+            record("RX: \(line)")
         }
     }
 
@@ -399,7 +428,7 @@ final class CarModel: NSObject, ObservableObject, CBCentralManagerDelegate, CBPe
     func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
         guard self.peripheral === peripheral, lifecycle.isActive(peripheral.identifier), characteristic === rx else { return }
         if let error { record("RX failed: \(error.localizedDescription)"); return }
-        for line in framer.append(Array(characteristic.value ?? Data())) { record("RX: \(line)") }
+        receiveTelemetry(Array(characteristic.value ?? Data()))
     }
 
     func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: Error?) {

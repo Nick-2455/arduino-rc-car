@@ -154,6 +154,13 @@ struct ContentView: View {
                 Text(model.turbo ? "TURBO" : "NORMAL")
                     .font(.subheadline.bold())
                     .foregroundStyle(model.turbo ? .orange : .cyan)
+                VStack(spacing: 2) {
+                    Text("FRONT DISTANCE").font(.caption2).foregroundStyle(.secondary)
+                    Text(model.distanceLabel)
+                        .font(.subheadline.monospacedDigit())
+                        .multilineTextAlignment(.center)
+                        .accessibilityLabel("Front distance: \(model.distanceLabel)")
+                }
             }
             .frame(maxWidth: .infinity)
 

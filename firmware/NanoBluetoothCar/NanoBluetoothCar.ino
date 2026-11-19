@@ -15,6 +15,8 @@ constexpr uint8_t kA1 = 10;
 constexpr uint8_t kA2 = 9;
 constexpr uint8_t kB1 = 6;
 constexpr uint8_t kB2 = 5;
+constexpr uint8_t kTrigPin = 4;
+constexpr uint8_t kEchoPin = 7;
 SoftwareSerial BT(2, 3);  // RX from BLE TX; TX through divider to BLE RX.
 
 namespace {
@@ -27,6 +29,7 @@ LineParser bleParser;
 Watchdog watchdog;
 CommandType motion = CommandType::stop;
 uint8_t speed = 128;
+uint32_t lastDistanceAt = 0;
 
 void zeroOutputs() {
   analogWrite(kA1, 0);
@@ -90,6 +93,33 @@ void poll(Stream& port, LineParser& parser) {
     if (parser.feed(static_cast<uint8_t>(port.read()), command)) execute(command, port);
   }
 }
+
+void checkWatchdog() {
+  if (watchdog.expired(millis())) {
+    stopMotors();
+    Serial.println(F("WATCHDOG STOP"));
+  }
+}
+
+void sampleDistance() {
+  const uint32_t now = millis();
+  if (static_cast<uint32_t>(now - lastDistanceAt) < 250) return;
+  lastDistanceAt = now;
+  digitalWrite(kTrigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(kTrigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(kTrigPin, LOW);
+  // Maximum blocking wait is 25 ms, not pulseIn's default one second.
+  const unsigned long duration = pulseIn(kEchoPin, HIGH, 25000UL);
+  const unsigned long centimeters = duration / 58;
+  const int reading = duration != 0 && centimeters >= 2 && centimeters <= 400
+      ? static_cast<int>(centimeters) : -1;
+  checkWatchdog();  // An echo timeout must not postpone an expired motor stop.
+  Serial.print(F("D")); Serial.print(reading); Serial.print('\n');
+  BT.print(F("D")); BT.print(reading); BT.print('\n');
+  // Display only: distance never changes requested motion or speed.
+}
 }  // namespace
 
 void setup() {
@@ -99,6 +129,9 @@ void setup() {
   digitalWrite(kB1, LOW); pinMode(kB1, OUTPUT);
   digitalWrite(kB2, LOW); pinMode(kB2, OUTPUT);
   pinMode(LED_BUILTIN, OUTPUT);
+  pinMode(kTrigPin, OUTPUT);
+  digitalWrite(kTrigPin, LOW);
+  pinMode(kEchoPin, INPUT);
   stopMotors();
   Serial.begin(9600);
   BT.begin(9600);
@@ -106,10 +139,8 @@ void setup() {
 }
 
 void loop() {
-  if (watchdog.expired(millis())) {
-    stopMotors();
-    Serial.println(F("WATCHDOG STOP"));
-  }
+  checkWatchdog();
   poll(Serial, usbParser);
   poll(BT, bleParser);
+  sampleDistance();
 }

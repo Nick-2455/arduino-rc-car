@@ -1,6 +1,6 @@
 # Nano chassis: joystick and held turbo
 
-Classic 5 V ATmega328P Nano + L9110S-compatible dual motor driver. This is the current chassis firmware, not the earlier MEGA/L298N sketch or the alternative NanoL9110 pinout. The actual chip marking, supply path and motor current ratings still need physical confirmation. The ultrasonic sensor is not used in this version.
+Classic 5 V ATmega328P Nano + L9110S-compatible dual motor driver. This is the current chassis firmware, not the earlier MEGA/L298N sketch or the alternative NanoL9110 pinout. The actual chip marking, supply path and motor current ratings still need physical confirmation. A standard HC-SR04-style frontal ultrasonic sensor reports distance only; it does not brake or alter motor commands.
 
 ## Existing wiring: unchanged
 
@@ -12,7 +12,9 @@ Classic 5 V ATmega328P Nano + L9110S-compatible dual motor driver. This is the c
 | D9 | Motor A input 1B; right motor |
 | D6 | Motor B input 1A; left motor |
 | D5 | Motor B input 2A; left motor |
-| GND | Common ground for Nano, driver and Bluetooth |
+| D4 | Ultrasonic TRIG (move from D0 before a future deployment) |
+| D7 | Ultrasonic ECHO (move from D1 before a future deployment) |
+| GND | Common ground for Nano, driver, sensor and Bluetooth |
 
 On the expansion board use the **S** pin for digital signals, not V or G. Bluetooth divider: D3 → 1 kΩ → RXD junction → 1 kΩ → 1 kΩ → GND. Keep the already verified Bluetooth VCC supply; do not connect it to the raw cell pack. Driver VCC supply must be checked independently; V0/V7 are supply-rail labels, not voltage specifications. Do not power motors from USB/Nano 5 V. Keep motor power OFF during upload and wiring; do not combine USB and external power without checking expansion-board power routing/backfeed behavior. Two series Li-ion cells can reach 8.4 V: neither driver tolerance nor PWM percentages guarantee motor compatibility.
 
@@ -25,6 +27,14 @@ On the expansion board use the **S** pin for digital signals, not V or G. Blueto
 - Existing Simulation, BLE scanning, endpoint selection, Ping and logs remain in Connection & tools.
 
 Both app and new firmware are required. The prior minimal sketch understands directions and STOP but ignores speed and lacks watchdog protection.
+
+## Front distance display (no automatic braking)
+
+For a confirmed 5 V HC-SR04-style sensor on this classic 5 V Nano: TRIG → D4, ECHO → D7, VCC → verified regulated 5 V, GND → common GND. Follow the sensor's printed pin labels. Do not use raw batteries or D0/D1; those pins belong to USB serial. Rewire only with all power disconnected and only when deployment is authorized. Motor and Bluetooth pins are unchanged.
+
+Firmware samples every 250 ms and sends `D<cm>\n` on USB and BLE. Valid integer range is 2–400 cm; timeout/out-of-range is `D-1\n`, never measured zero. Echo waiting is explicitly limited to 25 ms; this can add control latency, so physical timing still needs verification. The motor watchdog is checked again after sampling, including when the wait crosses its deadline.
+
+The app displays centimeters, “Waiting for sensor”, “No echo / out of range”, or “Reading stale” after one second without a valid telemetry frame. Simulation explicitly says “Simulation · no sensor” and never invents a real distance. Malformed data does not refresh an old reading. Disconnect clears readings. **Distance is informational only: even a 10 cm reading does not stop movement in this iteration.**
 
 ## UART protocol and firmware behavior
 
@@ -59,6 +69,13 @@ mkdir -p "$CHECK"
 swiftc -emit-library -emit-module -module-name ControlCore ControlCore/Sources/ControlCore/ControlCore.swift -emit-module-path "$CHECK/ControlCore.swiftmodule" -o "$CHECK/libControlCore.dylib"
 swiftc -I "$CHECK" -L "$CHECK" -lControlCore -Xlinker -rpath -Xlinker "$CHECK" ios/Sources/CarModel.swift ios/tests/main.swift -o "$CHECK/check"
 "$CHECK/check"
+```
+
+Additional host sensor check from `ArduinoRCCar/`:
+
+```sh
+c++ -std=c++17 -Wall -Wextra -pedantic -Ifirmware/tests firmware/tests/nano_distance_test.cpp -o .build/nano-distance-tests
+.build/nano-distance-tests
 ```
 
 The local `ControlProtocol.h` is an unchanged copy of the earlier parser/watchdog, enabling this sketch to compile independently. No shared parser was modified.
