@@ -55,6 +55,7 @@ final class CarModel: NSObject, ObservableObject, CBCentralManagerDelegate, CBPe
     private var lifecycle = BLEConnectionLifecycle()
     private var transport = BLEWriteQueue()
     private var session = DriveSession()
+    private var joystickInput = JoystickFilter()
     private var framer = LineFramer()
     private var timer: Timer?
     private var deadline: Timer?
@@ -155,6 +156,7 @@ final class CarModel: NSObject, ObservableObject, CBCentralManagerDelegate, CBPe
 
     private func clearLink() {
         inputEpoch += 1
+        joystickInput.reset()
         turbo = false
         speed = Joystick.normalSpeed
         _ = session.cancel()
@@ -193,6 +195,7 @@ final class CarModel: NSObject, ObservableObject, CBCentralManagerDelegate, CBPe
 
     func stop() {
         inputEpoch += 1
+        joystickInput.reset()
         turbo = false
         speed = Joystick.normalSpeed
         transmit(session.cancel())
@@ -202,7 +205,7 @@ final class CarModel: NSObject, ObservableObject, CBCentralManagerDelegate, CBPe
 
     func moveJoystick(x horizontal: Double, y vertical: Double) {
         guard ready else { return }
-        guard let direction = Joystick.direction(x: horizontal, y: vertical) else {
+        guard let direction = joystickInput.update(x: horizontal, y: vertical) else {
             if active != nil {
                 transmit(session.cancel())
                 active = nil

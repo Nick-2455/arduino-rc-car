@@ -238,8 +238,9 @@ private struct JoystickControl: View {
                 .onChanged { value in
                     if touchEpoch == nil { touchEpoch = model.inputEpoch }
                     guard model.ready, touchEpoch == model.inputEpoch else { return }
-                    let dx = value.location.x - 100
-                    let dy = value.location.y - 100
+                    // Relative translation avoids jumping when contact starts off-center.
+                    let dx = value.translation.width
+                    let dy = value.translation.height
                     let length = hypot(dx, dy)
                     let scale = length > radius ? radius / length : 1
                     offset = CGSize(width: dx * scale, height: dy * scale)

@@ -227,3 +227,32 @@ public enum Joystick {
         return vertical > 0 ? .backward : .forward
     }
 }
+
+/// Stateful dead zone and axis hysteresis for a thumb-operated four-way stick.
+public struct JoystickFilter {
+    public private(set) var direction: Direction?
+    public init() {}
+
+    public mutating func reset() { direction = nil }
+
+    public mutating func update(x horizontal: Double, y vertical: Double) -> Direction? {
+        guard horizontal.isFinite, vertical.isFinite else { reset(); return nil }
+        let horizontal = min(1, max(-1, horizontal))
+        let vertical = min(1, max(-1, vertical))
+        let distance = hypot(horizontal, vertical)
+        let deadZone = direction == nil ? 0.2 : 0.14
+        guard distance > deadZone else { reset(); return nil }
+        let candidate: Direction = abs(horizontal) > abs(vertical)
+            ? (horizontal > 0 ? .right : .left)
+            : (vertical > 0 ? .backward : .forward)
+        if let current = direction {
+            let currentHorizontal = current == .left || current == .right
+            let nextHorizontal = candidate == .left || candidate == .right
+            if currentHorizontal != nextHorizontal, abs(abs(horizontal) - abs(vertical)) < 0.15 {
+                return current
+            }
+        }
+        direction = candidate
+        return candidate
+    }
+}

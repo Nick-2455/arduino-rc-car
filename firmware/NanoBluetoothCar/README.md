@@ -18,7 +18,7 @@ On the expansion board use the **S** pin for digital signals, not V or G. Blueto
 
 ## App controls
 
-- Left joystick chooses one of four directions by dominant axis, not proportional steering. The center has a 20% dead zone. Release, cancellation, center, opening Connection & tools, backgrounding and link teardown cancel movement.
+- Left joystick chooses one of four directions, not proportional steering. Each touch starts from its own contact point; touching off-center does not immediately move the car. Drag relative to that point. A 20% entry dead zone, 14% return dead zone and 15% axis-change margin suppress neutral/diagonal jitter. Deliberate turns and reversals remain available. Release, cancellation, center, opening Connection & tools, backgrounding and link teardown cancel movement.
 - Normal duty is 50% (`V128`); hold the right TURBO button for 100% (`V255`). Turbo alone does not start movement; release restores normal duty. A full joystick release/cancellation clears Turbo; lift and press Turbo again for another boost.
 - No visible STOP button or speed slider. The stop command remains part of the protocol and is sent automatically.
 - A held joystick is invalidated when the model stops or a connection is torn down. Reconnection or foregrounding must not resume a stale touch; lift and touch again.
